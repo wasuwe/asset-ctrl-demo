@@ -4,7 +4,7 @@ An IT asset register with a repair-ticket workflow for a factory, built with ASP
 
 **Demo:** https://asset-ctrl-demo.vercel.app
 
-The demo runs entirely in the browser on made-up sample data. There is no database behind it, and changes disappear when you reload the page.
+The demo runs entirely in the browser on made-up sample data. All names, codes and records in it are fictional. There is no database behind it, and changes disappear when you reload the page.
 
 | Role | Employee ID | Password |
 |---|---|---|
@@ -79,3 +79,6 @@ vercel deploy --prod
 
 More: [Overview](docs/00-overview.md) · [Setup and run](docs/01-setup-and-run.md) · [Porting from PHP](docs/02-porting.md)
 
+## Author
+
+Built by Wasu W. ([@wasuwe](https://github.com/wasuwe)).
