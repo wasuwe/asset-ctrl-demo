@@ -1,25 +1,25 @@
-# 01 · ตั้งค่าและรัน
+# 01 · Setup and run
 
-## 1. สิ่งที่ต้องมี
+## 1. Requirements
 
-- Visual Studio 2022 (workload **ASP.NET and web development**) ซึ่งมี IIS Express มาด้วย
-- PostgreSQL (เครื่องนี้ใช้ PostgreSQL 17 ที่พอร์ต **5433**) ไม่มีก็รันได้ ระบบจะเปิดเป็นโหมดสาธิต
+- Visual Studio 2022 (workload **ASP.NET and web development**), which includes IIS Express
+- PostgreSQL (this machine uses PostgreSQL 17 on port **5433**). Optional: without it the app runs in demo mode
 
-## 2. ฐานข้อมูล
+## 2. Database
 
-สร้างฐานข้อมูลและผู้ใช้ฐานข้อมูลด้วยบัญชี `postgres` เอง (พิมพ์รหัสผ่านในหน้าต่างของคุณ):
+Create the database and its user with the `postgres` account (type the password in your own terminal):
 
 ```powershell
 psql -h localhost -p 5433 -U postgres -c "CREATE ROLE demo_user LOGIN PASSWORD 'demo_password'"
 psql -h localhost -p 5433 -U postgres -c "CREATE DATABASE asset_ctrl_demo OWNER demo_user ENCODING 'UTF8'"
 ```
 
-ต้องให้ `demo_user` เป็นเจ้าของ (OWNER) ฐานข้อมูล เพื่อให้สร้างตารางและติดตั้ง `pg_trgm` (ตัวช่วยค้นหา) ได้
-ส่วนการสร้างตารางใช้เครื่องมือ Setup ในข้อ 4
+`demo_user` must OWN the database so it can create tables and install `pg_trgm` (used for search).
+Tables are created with the Setup tool in step 4.
 
-## 3. การเชื่อมต่อ
+## 3. Connection
 
-แก้ `AssetCtrl.Web\ConnectionStrings.config` (ไม่เก็บใน git) ถ้ายังไม่มีไฟล์นี้ build ครั้งแรกจะคัดลอกจาก `ConnectionStrings.config.example` ให้เอง
+Edit `AssetCtrl.Web\ConnectionStrings.config` (not in git). If the file doesn't exist, the first build copies it from `ConnectionStrings.config.example`.
 
 ```xml
 <add name="AssetCtrl"
@@ -27,13 +27,13 @@ psql -h localhost -p 5433 -U postgres -c "CREATE DATABASE asset_ctrl_demo OWNER 
      providerName="Npgsql" />
 ```
 
-`Timeout=5` คือรอการเชื่อมต่อไม่เกิน 5 วินาที ถ้าต่อไม่ได้หน้าเว็บจะเปลี่ยนเป็นโหมดสาธิต
+`Timeout=5` waits at most 5 seconds for a connection. If it can't connect, the site switches to demo mode.
 
-## 4. สร้างตาราง ผู้ดูแลคนแรก และข้อมูลตัวอย่าง (AssetCtrl.Setup)
+## 4. Tables, first admin and sample data (AssetCtrl.Setup)
 
-โปรเจกต์ `AssetCtrl.Setup` ใน solution เป็นโปรแกรม console อ่านการเชื่อมต่อจาก `AssetCtrl.Web\ConnectionStrings.config` เดียวกับเว็บ
+`AssetCtrl.Setup` in the solution is a console app. It reads the connection from the same `AssetCtrl.Web\ConnectionStrings.config` as the website.
 
-**ใน Visual Studio:** คลิกขวา `AssetCtrl.Setup` › **Debug › Start New Instance** จะขึ้นเมนู
+**In Visual Studio:** right-click `AssetCtrl.Setup` › **Debug › Start New Instance** to get a menu:
 
 ```
   1  Check the connection
@@ -42,64 +42,64 @@ psql -h localhost -p 5433 -U postgres -c "CREATE DATABASE asset_ctrl_demo OWNER 
   4  Load sample data (DEMO-*)
 ```
 
-ทำตามลำดับ 2 → 3 (→ 4 ถ้าอยากได้ข้อมูลตัวอย่าง) แล้วรันเว็บ เข้าระบบด้วยรหัสพนักงานและรหัสผ่านที่ตั้งในข้อ 3
+Run 2 → 3 (→ 4 if you want sample data), then start the website and sign in with the employee ID and password set in step 3.
 
-**หรือสั่งจากบรรทัดคำสั่ง** (`AssetCtrl.Setup\bin\Debug\net48\AssetCtrl.Setup.exe`):
+**Or from the command line** (`AssetCtrl.Setup\bin\Debug\net48\AssetCtrl.Setup.exe`):
 
-| คำสั่ง | ทำอะไร |
+| Command | What it does |
 |---|---|
-| `check` | ต่อได้ไหม มีตารางหรือยัง ผู้ใช้/เครื่อง/งานซ่อมกี่รายการ เปิดตัวช่วยค้นหาแล้วหรือยัง |
-| `schema` | สร้าง/อัปเดตตาราง รันซ้ำได้ ข้อมูลเดิมไม่หาย (ใช้หลังอัปเดตโปรแกรมทุกครั้ง) |
-| `admin EMP0001 --first-name ชื่อ --last-name นามสกุล` | สร้างผู้ดูแลคนแรก ถามรหัสผ่านโดยไม่แสดงบนจอ |
-| `admin EMP0001 --reset` | ตั้งรหัสผ่านใหม่ให้บัญชีที่มีอยู่ ทำให้เป็น Admin ที่ใช้งานได้ และปลดล็อก (กรณีลืมรหัสหรือโดนล็อก) |
-| `demo` | ใส่ข้อมูลตัวอย่าง: Work Center D100–D300, เครื่อง DEMO-* 12 เครื่อง, ผู้ใช้ DEMO01 (User) และ DEMO02 (ช่าง), งานซ่อม 30 ใบในเดือนที่ผ่านมา ถามรหัสผ่านของผู้ใช้ตัวอย่าง ใส่ซ้ำไม่ได้ |
+| `check` | Can it connect, do the tables exist, how many users / assets / tickets, is the search index enabled |
+| `schema` | Create / update tables. Safe to re-run; existing data is kept (run it after every update) |
+| `admin EMP0001 --first-name First --last-name Last` | Create the first admin; asks for the password without echoing it |
+| `admin EMP0001 --reset` | Set a new password for an existing account, make it a working Admin and unlock it (forgotten password or lockout) |
+| `demo` | Load sample data: Work Centers D100–D300, 12 assets DEMO-*, users DEMO01 (User) and DEMO02 (technician), 30 repair tickets over the past month. Asks for the sample users' password. Can't be loaded twice |
 
-ทุกคำสั่งใส่ `--conn "Host=...;Port=...;Database=...;Username=...;Password=..."` หรือ `--config <ไฟล์>` เพื่อใช้ฐานข้อมูลอื่นได้
+Every command accepts `--conn "Host=...;Port=...;Database=...;Username=...;Password=..."` or `--config <file>` to use another database.
 
-ย้ายมาจากรุ่น PHP: คัดลอกตาราง `users` มาได้เลย รหัสผ่านเดิมใช้ได้ เพราะเป็น bcrypt รูปแบบเดียวกัน
+Coming from the PHP version: copy the `users` table as is. Existing passwords keep working because both use the same bcrypt format.
 
-## 5. รัน
+## 5. Run
 
-| วิธี | ทำอย่างไร |
+| How | Steps |
 |---|---|
-| Visual Studio | เปิด `AssetCtrl.sln` กด **F5** (หรือ Ctrl+F5 ถ้าไม่ต้อง debug) เปิดที่ http://localhost:8471/ |
+| Visual Studio | Open `AssetCtrl.sln`, press **F5** (or Ctrl+F5 without debugging). Opens at http://localhost:8471/ |
 
-ตรวจว่าต่อฐานข้อมูลได้: `AssetCtrl.Setup check` หรือเปิด http://localhost:8471/api.ashx?r=session ต้องได้ `"user"`, `"csrf"`, `"meta"`
-ถ้าได้ `db_unavailable` (503) แปลว่ายังต่อไม่ได้ และหน้าเว็บอยู่ในโหมดสาธิต
+To check the database connection: `AssetCtrl.Setup check`, or open http://localhost:8471/api.ashx?r=session and look for `"user"`, `"csrf"`, `"meta"`.
+`db_unavailable` (503) means it can't connect yet and the site is in demo mode.
 
-## 6. ทดสอบ
+## 6. Tests
 
 - Visual Studio: **Test › Run All Tests**
-- คำสั่ง: `dotnet test AssetCtrl.Tests` (หลัง build ใน Visual Studio)
+- Command line: `dotnet test AssetCtrl.Tests` (after building in Visual Studio)
 
-unit test ไม่ต้องใช้ฐานข้อมูล ครอบคลุม helper แบบ PHP, รหัสผ่าน bcrypt, การแบ่งหน้า, Excel/CSV และตรวจว่า **ทุก route มี action จริง** (ถ้าเพิ่ม route แล้วลืมเขียน action เทสต์จะแจ้ง)
+Unit tests need no database. They cover the PHP-style helpers, bcrypt passwords, paging, Excel/CSV, and check that **every route has a real action** (if you add a route and forget the action, a test fails).
 
-## 7. เพิ่มไฟล์ใหม่
+## 7. Adding files
 
-`AssetCtrl.Web.csproj` ระบุไฟล์ทีละไฟล์ (เหมือนโปรเจกต์อื่น) ไฟล์ที่เพิ่มผ่าน Visual Studio จะถูกเพิ่มให้เอง
-ถ้าสร้างไฟล์จากนอก Visual Studio ให้คลิกขวา **Include In Project** ไม่อย่างนั้นไฟล์ `.cs` จะไม่ถูก build
+`AssetCtrl.Web.csproj` lists files one by one (like the other projects). Files added through Visual Studio are added automatically.
+If you create a file outside Visual Studio, right-click it and choose **Include In Project**, or the `.cs` file won't be built.
 
-## ค่าใน Web.config
+## Web.config settings
 
-| key | ค่าเริ่มต้น | ความหมาย |
+| Key | Default | Meaning |
 |---|---|---|
-| `AppName` / `OrgName` | Asset Ctrl / IT Section | ชื่อบนหน้าจอ |
-| `TimeZone` | `SE Asia Standard Time` | เวลาของระบบ (UTC+7) |
-| `Debug` | `false` | `true` = แสดงรายละเอียด error ใน API ห้ามเปิดบน production |
-| `SessionIdleMinutes` | `240` | ไม่ใช้งานนานเท่านี้แล้วต้องเข้าระบบใหม่ |
-| `RepairArea` | `ICS-SETTING-ROOM` | Area ที่ตั้งให้เครื่องเมื่อรับเข้า Setting Room |
-| `RoomOverdueDays` | `3` | อยู่ใน Setting Room เกินกี่วันจึงขึ้น "ต้องดูแล" |
-| `DemoFallback` | `true` | ต่อฐานข้อมูลไม่ได้ให้เปิดโหมดสาธิต (`false` = แสดง error) |
-| `ImportMaxMb` | `200` | ไฟล์ Import ใหญ่สุด (อัปโหลดทีละ 1 MB) |
-| `AssetTypeLabels` | ว่าง | ชื่อประเภทจาก prefix เลขเครื่อง เช่น `PCD=PC Desktop;PCN=Notebook` |
+| `AppName` / `OrgName` | Asset Ctrl / IT Section | Names shown on screen |
+| `TimeZone` | `SE Asia Standard Time` | System time zone (UTC+7) |
+| `Debug` | `false` | `true` shows error details in API responses. Never enable in production |
+| `SessionIdleMinutes` | `240` | Idle time before the user must sign in again |
+| `RepairArea` | `ICS-SETTING-ROOM` | Area assigned to a device when it is received into the repair room |
+| `RoomOverdueDays` | `3` | Days in the repair room before a device is flagged "needs attention" |
+| `DemoFallback` | `true` | Switch to demo mode when the database is unreachable (`false` = show the error) |
+| `ImportMaxMb` | `200` | Largest import file (uploaded in 1 MB chunks) |
+| `AssetTypeLabels` | empty | Type names by asset-number prefix, e.g. `PCD=PC Desktop;PCN=Notebook` |
 
-ตอน Publish แบบ Release ไฟล์ `Web.Release.config` จะปิด debug และซ่อนรายละเอียด error ให้
+A Release publish applies `Web.Release.config`, which turns off debug and hides error details.
 
-ข้อความภาษาไทยฝั่งเซิร์ฟเวอร์อยู่ใน `App_Data/lang/th.json` (ข้อความอังกฤษ → ไทย) ถ้าเพิ่มหรือแก้ข้อความใน `lang/th.php` ของรุ่น PHP ให้แก้ไฟล์นี้ให้ตรงกันด้วย
+Server-side Thai strings live in `App_Data/lang/th.json` (English → Thai). If you add or change strings in the PHP version's `lang/th.php`, update this file to match.
 
-## การค้นหางานซ่อม
+## Searching repair tickets
 
-ช่องค้นหาในหน้างานซ่อมค้นแบบ "มีคำนี้อยู่" ใน เลขงาน, Flowlites, เลขเครื่อง, หัวข้อ, อาการ และผู้ติดต่อ
-คำสั่ง `schema` ติดตั้ง `pg_trgm` และสร้าง index ให้ทั้ง 6 ช่อง PostgreSQL จึงค้นจาก index ได้ ไม่ต้องอ่านทั้งตาราง แม้มีงานหลายแสนใบ
-(ใช้ได้เมื่อคำค้นยาว 3 ตัวอักษรขึ้นไป สั้นกว่านั้นยังค้นได้แต่อ่านทั้งตาราง)
-ถ้าผู้ใช้ฐานข้อมูลไม่มีสิทธิ์ติดตั้ง `pg_trgm` ระบบข้าม index ชุดนี้ไป การค้นหายังใช้ได้ตามปกติ `check` จะแจ้งว่าเปิดอยู่หรือไม่
+The search box on the repair-ticket pages does a "contains" match on ticket number, Flowlites number, asset number, title, problem and contact.
+The `schema` command installs `pg_trgm` and indexes all six columns, so PostgreSQL searches the index instead of scanning the table, even with hundreds of thousands of tickets
+(for search terms of 3 characters or more; shorter terms still work but scan the table).
+If the database user can't install `pg_trgm`, these indexes are skipped and search still works normally. `check` reports whether they are enabled.

@@ -13,8 +13,6 @@ The demo runs entirely in the browser on made-up sample data. There is no databa
 
 Before sign-in, the front page is a read-only list of all assets you can search and filter. Summary numbers are at `#/dashboard`. Switch between English and Thai in the top bar.
 
-> ภาษาไทย: [ดูด้านล่าง](#ภาษาไทย)
-
 ## What it does
 
 - Keeps track of where each device is, which Work Center owns it, its status, and who changed what and when.
@@ -79,20 +77,5 @@ vercel deploy --prod
 2. Copy `AssetCtrl.Web/ConnectionStrings.config.example` to `ConnectionStrings.config` and fill in the database settings.
 3. Run `AssetCtrl.Setup` to create the tables and the first admin.
 
-More (in Thai): [Overview](docs/00-overview.md) · [Setup and run](docs/01-setup-and-run.md) · [Porting from PHP](docs/02-porting.md)
+More: [Overview](docs/00-overview.md) · [Setup and run](docs/01-setup-and-run.md) · [Porting from PHP](docs/02-porting.md)
 
----
-
-## ภาษาไทย
-
-ทะเบียนอุปกรณ์ IT และงานซ่อมของโรงงาน เขียนด้วย ASP.NET Web Forms (.NET Framework 4.8) และ PostgreSQL
-
-Demo ใช้ข้อมูลตัวอย่างที่สร้างขึ้นเอง ไม่มีฐานข้อมูลอยู่เบื้องหลัง สิ่งที่แก้จะหายเมื่อรีเฟรชหน้า บัญชีทดลองดูตารางด้านบน (รหัสผ่านใส่อะไรก็ได้)
-
-**ระบบทำอะไร**
-- เก็บว่าอุปกรณ์แต่ละเครื่องอยู่ที่ไหน เป็นของ Work Center ไหน สถานะอะไร และใครแก้อะไรไปเมื่อไหร่
-- ติดตามงานซ่อม ตั้งแต่แจ้งเสีย รับเครื่องเข้าห้องซ่อม ช่างรับงาน ซ่อมเสร็จ จนส่งเครื่องกลับที่เดิม
-- นำเข้าและส่งออก Master sheet (CSV/XLSX) และตรวจนับอุปกรณ์รายเดือน
-
-**ทำไมเขียนใหม่**
-ระบบเดิมมีปัญหาด้านความปลอดภัยหลายจุด รันบนแพลตฟอร์มเวอร์ชันที่หมดการสนับสนุนแล้ว และไม่มีระบบงานซ่อม การไล่แก้ต้องแตะแทบทุกไฟล์อยู่ดี จึงเลือกออกแบบใหม่ให้ใช้ parameterized query ทุกคิวรี เข้ารหัสรหัสผ่านด้วย BCrypt ตรวจสิทธิ์ฝั่ง API ทุก request มี CSRF token และบันทึกประวัติทุกการแก้ไข แล้วใช้สคริปต์ย้ายข้อมูลเดิมเข้ามา
